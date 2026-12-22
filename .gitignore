@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+dist/
+build/
+.cache/
+.env*
+!.env.example
+next-env.d.ts
+*.tsbuildinfo
+*-debug.log*
+logs/
+*.log
+.tmp-*
+
+# Platform-managed agentplat state, not project source. In the
+# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
+# repo root IS the workspace root, so these land inside this repo rather than
+# beside it.
+
+# Local workable database (accounts, payments) — never commit or zip
+data/
+*.db
+*.db-wal
+*.db-shm
+
+.vercel/

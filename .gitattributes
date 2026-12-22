@@ -1,0 +1,6 @@
+# No Git LFS: public/campus.webp (244 KB) and favicon are committed as
+# normal files so GitHub -> Vercel deploys never serve LFS pointers.
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.jpg binary
