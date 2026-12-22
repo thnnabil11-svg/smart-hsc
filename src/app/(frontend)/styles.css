@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+@import '@fontsource/hind-siliguri/400.css';
+@import '@fontsource/hind-siliguri/500.css';
+@import '@fontsource/hind-siliguri/600.css';
+@import '@fontsource/hind-siliguri/700.css';
+
+@custom-variant dark (&:where(html:not([data-theme="light"]) *));
+@theme {
+  --font-sans: 'Hind Siliguri', system-ui, sans-serif;
+  --color-surface: #fff;
+  --color-skyline: #f3faf5;
+  --color-on-brand: #fff;
+  --color-brand: #086653;
+  --color-ink: #162e2a;
+  --color-muted: #586962;
+  --color-line: #e7efe9;
+  --color-paper: #fcfdfb;
+}
+@layer base {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-paper: #0b151b;
+    --color-surface: #14232b;
+    --color-skyline: #12262b;
+    --color-brand: #6be1bf;
+    --color-on-brand: #062d28;
+    --color-line: #30444d;
+    --color-ink: #edf5f2;
+    --color-muted: #afc3c6;
+    --color-red-700: #ff9696;
+  }
+  body {
+    font-family: 'Hind Siliguri', system-ui, sans-serif;
+    /* User asked for letter-spacing 2% tighter. */
+    letter-spacing: -0.02em;
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+  button,
+  a {
+    transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s, transform .18s;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid #d78034;
+    outline-offset: 3px;
+  }
+}
+@utility panel {
+  @apply rounded-2xl border border-line bg-surface shadow-[0_4px_20px_-10px_#24372b1c];
+}
+@utility primary {
+  @apply inline-flex min-h-11 items-center justify-center gap-3 rounded-xl bg-brand px-5 py-2.5 font-semibold text-on-brand shadow-[0_3px_0_#094a3c] hover:brightness-90 active:translate-y-0.5 active:shadow-none;
+}
+@utility heading {
+  @apply flex items-center gap-2.5 text-[24px] font-bold leading-snug sm:text-[27px];
+}
+@utility wrap {
+  @apply mx-auto w-[90%] max-w-[1200px];
+}
+.cover {
+  container-type: inline-size;
+  box-shadow:
+    0 1px 0 #b7ad94, 0 3px 0 -1px #fffced, 0 4px 0 -1px #cdc6b7,
+    0 6px 0 -2px #fffced, 0 7px 0 -2px #bdb7a7,
+    1px 10px 9px -5px #39280f42, 4px 12px 20px -8px #38290d2b,
+    inset 1px 0 1px #ffffffab, inset 4px 0 4px #15170935;
+  border-radius: 3px 7px 7px 3px;
+}
+/* Typographic covers: detail lines drop out on thumbnail-sized covers
+   (admin/progress lists), leaving colour, monogram and subject. */
+@container (max-width: 76px) {
+  .cover-detail {
+    display: none;
+  }
+}
+.cover:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 5%;
+  width: 1.5%;
+  background: #00000030;
+  box-shadow: 1px 0 1px #ffffff50;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: pop 0.45s ease-out;
+  }
+}
