@@ -162,7 +162,7 @@ export default function Flashcard({
       <button
         onClick={openDeck}
         disabled={!deck || (total === 0 && locked === 0)}
-        className="group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl border-2 px-5 py-5 text-left shadow-lg transition hover:brightness-110 focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-80 sm:px-6"
+        className="group relative flex w-full flex-col gap-4 overflow-hidden rounded-2xl border-2 px-5 py-5 text-left shadow-lg transition hover:brightness-110 focus-visible:outline-3 focus-visible:outline-offset-2 disabled:opacity-80 sm:flex-row sm:items-center sm:px-6"
         style={{
           backgroundColor: palette.bg, color: palette.ink,
           borderColor: palette.accent,
@@ -171,34 +171,35 @@ export default function Flashcard({
         }}
         aria-label="Smart Flash Card — স্মার্ট ফ্ল্যাশকার্ড খোলো"
       >
-        <span
-          className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl shadow-md"
-          style={{ backgroundColor: palette.accent, color: palette.bg }}
-        >
-          <Layers size={28} aria-hidden />
-        </span>
-        <span className="relative min-w-0 flex-1">
-          <strong className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xl font-bold sm:text-2xl">
-            Smart Flash Card
-            <span className="text-lg font-bold opacity-90 sm:text-xl">স্মার্ট ফ্ল্যাশকার্ড</span>
-            {deck && total > 0 && (
-              <span
-                className="rounded-full px-3 py-0.5 text-base font-bold"
-                style={{ backgroundColor: palette.accent, color: palette.bg }}
-              >
-                {bn(total)}টি কার্ড{deck.sampleCount > 0 && ` · নমুনা ${bn(deck.sampleCount)}টি`}
-              </span>
-            )}
-            {deck && total === 0 && locked > 0 && (
-              <span
-                className="rounded-full px-3 py-0.5 text-base font-bold"
-                style={{ backgroundColor: palette.accent, color: palette.bg }}
-              >
-                {bn(locked)}টি কার্ড
-              </span>
-            )}
+        <span className="relative flex min-w-0 flex-1 items-start gap-4">
+          <span
+            className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl shadow-md"
+            style={{ backgroundColor: palette.accent, color: palette.bg }}
+          >
+            <Layers size={28} aria-hidden />
+          </span>
+          <span className="relative min-w-0 flex-1">
+          <strong className="block text-xl leading-snug font-bold sm:text-2xl">
+            <span className="whitespace-nowrap">Smart Flash Card</span>{' '}
+            <span className="text-lg font-bold whitespace-nowrap opacity-90 sm:text-xl">স্মার্ট ফ্ল্যাশকার্ড</span>
           </strong>
-          <span className="mt-0.5 block text-[15px] font-medium opacity-85">
+          {deck && total > 0 && (
+            <span
+              className="mt-2 inline-flex rounded-full px-3 py-0.5 text-base font-bold whitespace-nowrap"
+              style={{ backgroundColor: palette.accent, color: palette.bg }}
+            >
+              {bn(total)}টি কার্ড{deck.sampleCount > 0 && ` · নমুনা ${bn(deck.sampleCount)}টি`}
+            </span>
+          )}
+          {deck && total === 0 && locked > 0 && (
+            <span
+              className="mt-2 inline-flex rounded-full px-3 py-0.5 text-base font-bold whitespace-nowrap"
+              style={{ backgroundColor: palette.accent, color: palette.bg }}
+            >
+              {bn(locked)}টি কার্ড
+            </span>
+          )}
+          <span className="mt-1.5 block w-full text-[15px] leading-relaxed font-medium opacity-85">
             {!deck
               ? catalogTotal
                 ? 'কার্ড লোড হচ্ছে…'
@@ -209,10 +210,11 @@ export default function Flashcard({
                   ? `${bn(locked)}টি কার্ড Lifetime Access-এ পাওয়া যাবে।`
                   : 'এখনও কোনো ফ্ল্যাশকার্ড যোগ করা হয়নি।'}
           </span>
+          </span>
         </span>
         {deck && (total > 0 || locked > 0) && (
           <span
-            className="relative flex shrink-0 items-center gap-1 rounded-full px-4 py-2 font-bold shadow-sm"
+            className="relative flex shrink-0 items-center gap-1 self-start rounded-full px-4 py-2 font-bold whitespace-nowrap shadow-sm sm:self-center"
             style={{ backgroundColor: palette.ink, color: palette.bg }}
           >
             শুরু করো
