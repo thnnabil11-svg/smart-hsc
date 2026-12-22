@@ -495,11 +495,6 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
           </div>
         </div>
       </header>
-      {catalog.some((b) => b.sample) && (
-        <p role="note" className="border-b border-line bg-[#fff7e8] px-4 py-2.5 text-center text-[15px] font-medium text-amber-950 dark:bg-amber-400/10 dark:text-amber-100">
-          নমুনা বই দেখানো হচ্ছে — আসল বই যোগ হলে এখানে দেখতে পাবে। অ্যাকাউন্টে লগইন করলে পড়ার হিসাব সেভ থাকবে।
-        </p>
-      )}
       {home && <Welcome />}
       <main className={`wrap ${home ? '' : 'pt-7 sm:pt-10'}`}>
         {(home || page === 'progress') && <ProgressSummary all={all} count={books.length} home={home} />}
