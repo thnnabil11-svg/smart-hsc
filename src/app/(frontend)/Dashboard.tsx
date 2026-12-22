@@ -206,6 +206,8 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
     [adminError, setAdminError] = useState(''),
     [adminNotice, setAdminNotice] = useState(''),
     [adminTotpNeeded, setAdminTotpNeeded] = useState(false),
+    [adminNeedsSetup, setAdminNeedsSetup] = useState<boolean>(),
+    [adminTokenRequired, setAdminTokenRequired] = useState(false),
     // Public help info from the server: admin-set support contact and
     // whether email password-reset is actually live (SMTP + site URL).
     // null = not loaded yet, so the UI never claims either way early.
@@ -287,6 +289,49 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
   // Dedicated admin login, completely separate from the student
   // login above: the server only creates a session here for admin
   // accounts, so a failed attempt never disturbs a student session.
+  // Footer entry: when no admin exists yet (fresh deploy), the same
+  // dialog becomes first-admin setup instead of a login that can
+  // never succeed. /setup disables itself once an admin is created.
+  async function openAdminDialog() {
+    setAdminError('')
+    setAdminNotice('')
+    setAdminTotpNeeded(false)
+    setAdminNeedsSetup(undefined)
+    adminDialog.current?.showModal()
+    try {
+      const res = await fetch('/setup', { cache: 'no-store' })
+      const json = await res.json()
+      setAdminNeedsSetup(json.needsSetup === true)
+      setAdminTokenRequired(json.tokenRequired === true)
+    } catch {
+      setAdminNeedsSetup(false)
+    }
+  }
+  async function adminSetup(fields: Record<string, FormDataEntryValue>) {
+    setBusy(true)
+    setAdminError('')
+    try {
+      const res = await fetch('/setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+      })
+      const json = await res.json()
+      if (!res.ok) throw Error(json.error || 'আবার চেষ্টা করো।')
+      setAdminNeedsSetup(false)
+      adminDialog.current?.close()
+      await account()
+      go('admin')
+    } catch (e) {
+      setAdminError(
+        e instanceof Error && /[\u0980-\u09ff]/.test(e.message)
+          ? e.message
+          : 'সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করো।',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
   async function adminLogin(fields: Record<string, FormDataEntryValue>) {
     setBusy(true)
     setAdminError('')
@@ -627,12 +672,7 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
           className="font-medium text-muted hover:text-brand hover:underline"
           onClick={() => {
             if (canReview) go('admin')
-            else {
-              setAdminError('')
-              setAdminNotice('')
-              setAdminTotpNeeded(false)
-              adminDialog.current?.showModal()
-            }
+            else void openAdminDialog()
           }}
         >
           {canReview ? 'অ্যাডমিন প্যানেল' : 'অ্যাডমিন লগইন'}
@@ -875,17 +915,20 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
           <X />
         </button>
         <Emblem />
-        <h2 className="heading mt-5 mb-4">অ্যাডমিন লগইন</h2>
+        <h2 className="heading mt-5 mb-4">{adminNeedsSetup ? 'অ্যাডমিন সেটআপ' : 'অ্যাডমিন লগইন'}</h2>
         {adminNotice && <p role="status" className="mb-4 rounded-xl bg-brand/5 p-3 font-medium text-brand">{adminNotice}</p>}
         <form
           className="grid gap-4"
           onSubmit={(e) => {
             e.preventDefault()
-            void adminLogin(Object.fromEntries(new FormData(e.currentTarget)))
+            const fields = Object.fromEntries(new FormData(e.currentTarget))
+            void (adminNeedsSetup ? adminSetup(fields) : adminLogin(fields))
           }}
         >
           <p className="text-muted">
-            এটি শুধু অ্যাডমিনের জন্য আলাদা লগইন। শিক্ষার্থীর অ্যাকাউন্ট দিয়ে এখানে লগইন হবে না।
+            {adminNeedsSetup
+              ? 'প্রথম অ্যাডমিন অ্যাকাউন্ট তৈরি করো। এই সেটআপ একবারই কাজ করবে; নিজের ইমেইল ও শক্ত পাসওয়ার্ড দাও।'
+              : 'এটি শুধু অ্যাডমিনের জন্য আলাদা লগইন। শিক্ষার্থীর অ্যাকাউন্ট দিয়ে এখানে লগইন হবে না।'}
           </p>
           <input
             required
@@ -897,13 +940,23 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
           <input
             required
             type="password"
-            minLength={8}
+            minLength={adminNeedsSetup ? 12 : 8}
             maxLength={128}
             name="password"
             className="rounded-lg border border-line p-3"
-            placeholder="অ্যাডমিন পাসওয়ার্ড"
+            placeholder={adminNeedsSetup ? 'শক্ত পাসওয়ার্ড (অন্তত ১২ অক্ষর)' : 'অ্যাডমিন পাসওয়ার্ড'}
           />
-          {adminTotpNeeded && (
+          {adminNeedsSetup && adminTokenRequired && (
+            <input
+              required
+              type="password"
+              name="setupToken"
+              autoComplete="off"
+              className="rounded-lg border border-line p-3"
+              placeholder="সেটআপ টোকেন"
+            />
+          )}
+          {!adminNeedsSetup && adminTotpNeeded && (
             <input
               required
               name="totp"
@@ -914,7 +967,9 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
               placeholder="2FA কোড (৬ সংখ্যা) বা রিকভারি কোড"
             />
           )}
-          <button className="primary" disabled={busy}>অ্যাডমিন লগইন করো</button>
+          <button className="primary" disabled={busy || adminNeedsSetup === undefined}>
+            {adminNeedsSetup ? 'অ্যাডমিন অ্যাকাউন্ট তৈরি করো' : 'অ্যাডমিন লগইন করো'}
+          </button>
         </form>
         {adminError && <p className="mt-4 text-red-700">{adminError}</p>}
       </dialog>
