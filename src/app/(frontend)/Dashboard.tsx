@@ -18,7 +18,7 @@ import {
   Search,
   X,
 } from 'lucide-react'
-import { Desk, Emblem, Reader, Riverside, StatIcon } from './Artwork'
+import { Emblem, Reader, Riverside, StatIcon } from './Artwork'
 import Study, { type Textbook, bn, average, Bar, Cover, Sample, chapterLabel } from './study'
 import MembershipView from './Membership'
 import PaymentReview from './PaymentReview'
@@ -545,36 +545,49 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
                   </div>
                 </div>
                 {focus ? (
-                  <div aria-live="polite" className="relative flex min-h-[320px] flex-col items-start overflow-hidden rounded-3xl bg-[#ecf6f0] dark:bg-[#16302e] p-6 sm:min-h-[360px] sm:p-10">
-                    <Desk />
-                    <div className="relative flex items-start gap-5 sm:gap-8">
-                      <button onClick={() => open(focus)} aria-label={`${focus.title} খোলো`} className="w-24 shrink-0 transition-transform duration-300 motion-safe:hover:-translate-y-1 sm:w-36">
-                        <Cover b={focus} progress={average(values)} />
-                      </button>
-                      <button onClick={() => open(focus)} className="flex flex-wrap items-center gap-x-2 pt-2 text-left text-[30px] leading-snug font-bold hover:text-brand sm:text-[40px]">
-                        {focus.title} {focus.sample && <Sample />}
-                      </button>
-                    </div>
-                    <p className="relative mt-3 max-w-[85%] text-lg font-medium wrap-anywhere text-[#3c5b52] dark:text-muted sm:text-xl">
-                      {focus.chapters?.[step]
-                        ? `${chapterLabel(focus.chapters[step], step)}: ${focus.chapters[step].title}`
-                        : 'অধ্যায় এখনও যোগ করা হয়নি'}
-                    </p>
-                    <div className="relative my-8 w-full max-w-xl">
-                      <div className="mb-2 flex flex-wrap items-end justify-between gap-1 text-sm font-medium text-muted sm:text-base">
-                        পড়া হয়েছে <b className="text-brand">{bn(average(values))}%</b>
-                      </div>
-                      <div className="flex gap-1">
-                        {values.map((value, i) => (
-                          <div key={i} className="h-2 flex-1 overflow-hidden rounded-sm bg-[#cfe6da] dark:bg-[#33524e]">
-                            <div className="h-full bg-brand" style={{ width: `${value}%` }} />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <button className="primary relative mt-auto mb-1 px-7! py-3.5! text-lg max-sm:px-4!" onClick={() => open(focus, step)}>
-                      {values[step] ? 'পড়া চালিয়ে যাও' : 'পড়া শুরু করো'} <ArrowRight size={18} />
+                  <div aria-live="polite" className="flex flex-col gap-6 rounded-[28px] bg-[#e9f6ef] p-6 dark:bg-[#16302e] sm:flex-row sm:gap-10 sm:p-10">
+                    <button onClick={() => open(focus)} aria-label={`${focus.title} খোলো`} className="w-40 shrink-0 self-start transition-transform duration-300 motion-safe:hover:-translate-y-1 sm:w-52">
+                      <Cover b={focus} />
                     </button>
+                    <div className="flex min-w-0 flex-1 flex-col items-start">
+                      <button onClick={() => open(focus)} className="flex flex-wrap items-center gap-x-2 text-left text-[32px] leading-snug font-bold hover:text-brand sm:text-[40px]">
+                        {focus.title}
+                        {focus.sample && <span className="text-base font-medium text-muted">· নমুনা</span>}
+                      </button>
+                      <p className="mt-3 text-lg font-medium wrap-anywhere text-[#3c5b52] dark:text-muted sm:text-xl">
+                        {focus.chapters?.[step]
+                          ? `${chapterLabel(focus.chapters[step], step)}: ${focus.chapters[step].title}`
+                          : 'অধ্যায় এখনও যোগ করা হয়নি'}
+                      </p>
+                      <p className="mt-1.5 text-[15px] text-muted">
+                        {focus.category} · {bn(values.filter((v) => v === 100).length)}/{bn(values.length)} অধ্যায় সম্পন্ন
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {focus.chapters?.some((c) => c.status === 'published' && c.isFree) && (
+                          <span className="rounded-full bg-[#d8ecdf] px-3 py-1 text-sm font-medium text-[#2e5b4c] dark:bg-[#22463f] dark:text-[#bfe3d2]">Free অধ্যায় আছে</span>
+                        )}
+                        {focus.chapters?.some((c) => c.status === 'published' && !c.isFree) && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#d8ecdf] px-3 py-1 text-sm font-medium text-[#2e5b4c] dark:bg-[#22463f] dark:text-[#bfe3d2]">
+                            <Crown size={14} /> Lifetime
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-8 w-full">
+                        <div className="mb-2 flex items-end justify-between gap-1 text-[15px] font-medium text-[#3c5b52] dark:text-muted">
+                          পড়া হয়েছে <b className="text-lg text-brand">{bn(average(values))}%</b>
+                        </div>
+                        <div className="flex gap-1.5">
+                          {values.map((value, i) => (
+                            <div key={i} className="h-2 flex-1 overflow-hidden rounded-full bg-[#cfe6da] dark:bg-[#33524e]">
+                              <div className="h-full bg-brand" style={{ width: `${value}%` }} />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                      <button className="primary mt-7 px-7! py-3.5! text-lg max-sm:px-4!" onClick={() => open(focus, step)}>
+                        {values[step] ? 'পড়া চালিয়ে যাও' : 'পড়া শুরু করো'} <ArrowRight size={18} />
+                      </button>
+                    </div>
                   </div>
                 ) : <p>এখনও কোনো বই যোগ করা হয়নি।</p>}
               </section>
