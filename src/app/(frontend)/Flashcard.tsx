@@ -391,23 +391,6 @@ export default function Flashcard({
                         className="absolute inset-0 overflow-hidden rounded-[28px] shadow-2xl [backface-visibility:hidden]"
                         style={{ backgroundColor: palette.bg, color: palette.ink }}
                       >
-                        <span
-                          aria-hidden
-                          className="absolute top-5 left-5 rounded-full border px-3 py-1 text-sm font-semibold"
-                          style={{
-                            borderColor: palette.accent, color: palette.accent,
-                            opacity: dragX > 24 ? 1 : 0.35,
-                          }}
-                        >
-                          জানি
-                        </span>
-                        <span
-                          aria-hidden
-                          className="absolute top-5 right-5 rounded-full border border-current px-3 py-1 text-sm font-semibold"
-                          style={{ opacity: dragX < -24 ? 1 : 0.35 }}
-                        >
-                          আবার দেখতে হবে
-                        </span>
                         <div className="relative flex h-full flex-col p-7 sm:p-9">
                           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold opacity-85">
                             <span className="rounded-full border border-current/50 px-3 py-1">
