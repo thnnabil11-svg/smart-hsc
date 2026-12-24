@@ -515,6 +515,7 @@ export default function Dashboard({ catalog }: { catalog: Textbook[] }) {
               {index >= 0 ? 'অধ্যায়ের তালিকা' : 'লাইব্রেরি'}
             </button>
             <Study
+              key={`${email}:${book.id}:${index}`}
               {...{ book, index, busy, celebrate, save, email }}
               marks={score(book)}
               open={(i) => open(book, i)}

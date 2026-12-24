@@ -539,6 +539,8 @@ export async function catalog(admin = false) {
     updatedAt: book.updated_at,
     chapters: chapters
       .filter((chapter) => chapter.book_id === book.id)
+      // Guard against duplicate chapter rows ever rendering twice.
+      .filter((chapter, i, all) => all.findIndex((c) => c.id === chapter.id) === i)
       // Draft/unpublished chapters are admin-only: their titles never
       // reach students/guests. Clearly-marked নমুনা sample books are
       // the one exception (generic demo titles, no material links) so
