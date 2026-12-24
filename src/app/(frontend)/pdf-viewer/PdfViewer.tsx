@@ -189,7 +189,10 @@ export default function PdfViewer({ title, viewUrl, downloadUrl }: {
     }
   }
 
-  const progress = total > 0 ? Math.round((page / total) * 100) : 0
+  // Progress shown in 4% steps (Tanvir's request 2026-12-24: the
+  // Hind Siliguri ১ glyph renders poorly, so it should appear less).
+  const progress = total > 0
+    ? Math.min(100, Math.round(((page / total) * 100) / 4) * 4) : 0
   const toolButton =
     'grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-brand transition active:scale-95 disabled:opacity-40'
 
