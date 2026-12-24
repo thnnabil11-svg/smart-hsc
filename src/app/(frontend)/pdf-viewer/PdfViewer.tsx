@@ -93,7 +93,7 @@ export default function PdfViewer({ title, viewUrl, downloadUrl }: {
           wrap.style.aspectRatio = `${base.width} / ${base.height}`
           wrap.innerHTML =
             `<div class="grid h-full animate-pulse place-items-center rounded-lg bg-white/70 text-sm font-medium text-muted shadow-sm ring-1 ring-black/5">পৃষ্ঠা ${bn(num)} লোড হচ্ছে…</div>` +
-            `<span class="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-brand/85 px-2.5 py-0.5 text-xs font-bold text-white">${bn(num)}</span>`
+            `<span class="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-brand/85 px-2.5 py-0.5 text-xs font-bold text-white" style="letter-spacing:0">${bn(num)}</span>`
           host.appendChild(wrap)
         }
         if (cancelled) return
@@ -205,7 +205,7 @@ export default function PdfViewer({ title, viewUrl, downloadUrl }: {
             <h1 className="truncate leading-tight font-bold text-brand">{title}</h1>
             {total > 0 && (
               <p className="text-xs font-medium text-muted">
-                পৃষ্ঠা {bn(page)} / {bn(total)} · {bn(progress)}% পড়া হয়েছে
+                পৃষ্ঠা <span className="tracking-normal">{bn(page)} / {bn(total)}</span> · <span className="tracking-normal">{bn(progress)}%</span> পড়া হয়েছে
               </p>
             )}
           </div>
@@ -224,7 +224,7 @@ export default function PdfViewer({ title, viewUrl, downloadUrl }: {
       {resumed > 0 && (
         <p role="status"
           className="fixed top-20 left-1/2 z-30 -translate-x-1/2 rounded-full bg-brand px-4 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-lg">
-          যেখানে থেমেছিলে, পৃষ্ঠা {bn(resumed)} থেকে শুরু হলো
+          যেখানে থেমেছিলে, পৃষ্ঠা <span className="tracking-normal">{bn(resumed)}</span> থেকে শুরু হলো
         </p>
       )}
 
@@ -291,7 +291,7 @@ export default function PdfViewer({ title, viewUrl, downloadUrl }: {
             <ChevronLeft size={19} />
           </button>
           <span className="min-w-16 text-center text-sm font-bold text-brand">
-            {bn(page)} / {bn(total)}
+            <span className="tracking-normal">{bn(page)} / {bn(total)}</span>
           </span>
           <button type="button" aria-label="পরের পৃষ্ঠা" disabled={page >= total}
             className={toolButton} onClick={() => scrollToPage(page + 1)}>
@@ -304,7 +304,7 @@ export default function PdfViewer({ title, viewUrl, downloadUrl }: {
             <Minus size={18} />
           </button>
           <span className="min-w-12 text-center text-sm font-bold text-brand">
-            {bn(Math.round(zoom * 100))}%
+            <span className="tracking-normal">{bn(Math.round(zoom * 100))}%</span>
           </span>
           <button type="button" aria-label="বড় করো" disabled={zoom >= 3}
             className={toolButton}
