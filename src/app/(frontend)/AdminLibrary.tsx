@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, BookOpen, Check, ChevronRight, ExternalLink, LibraryBig, Link2, LockKeyhole, Plus, Search, Wallet, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ChevronRight, ExternalLink, FileUp, LibraryBig, Link2, LockKeyhole, Plus, Search, Trash2, Wallet, X } from 'lucide-react'
 const isMaterialURL = (value: unknown): value is string =>
   typeof value === 'string' && URL.canParse(value) &&
   new URL(value).protocol === 'https:' && !new URL(value).username && !new URL(value).port
@@ -18,12 +18,153 @@ const blank: Entry = {
   batches: ['2027', '2028'], sample: false, chapters: [],
 }
 
+const formatSize = (bytes?: number | null) =>
+  !bytes ? '' : bytes < 1024 * 1024
+    ? `${bn(Math.max(1, Math.round(bytes / 1024)))} KB`
+    : `${bn((bytes / 1024 / 1024).toFixed(1))} MB`
+
+// Chapter PDF upload to Cloudflare R2: presigned direct browser->R2
+// PUT with progress, then server verifies (%PDF + size) and saves.
+// Needs the chapter saved first (it uploads against book/chapter ids).
+function PdfUpload({ bookId, lesson, configured, update }: {
+  bookId: string; lesson: Lesson; configured: boolean | null
+  update: (patch: Partial<Lesson>) => void
+}) {
+  const [progress, setProgress] = useState<number | null>(null)
+  const [error, setError] = useState('')
+  const [dragging, setDragging] = useState(false)
+  async function upload(file: File) {
+    setError('')
+    if (!/\.pdf$/i.test(file.name)) return setError('শুধু PDF ফাইল আপলোড করা যাবে।')
+    if (file.size > 50 * 1024 * 1024) return setError('PDF ফাইলটি সর্বোচ্চ ৫০ MB হতে পারবে।')
+    setProgress(0)
+    try {
+      const presign = await fetch('/pdf-upload', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'presign', bookId, chapterId: lesson.id,
+          filename: file.name, size: file.size,
+        }),
+      })
+      const presigned = await presign.json().catch(() => null)
+      if (!presign.ok) throw new Error(presigned?.error || 'আপলোড শুরু করা যায়নি।')
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest()
+        xhr.open('PUT', presigned.uploadUrl)
+        xhr.setRequestHeader('Content-Type', 'application/pdf')
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) setProgress(Math.round(e.loaded / e.total * 100))
+        }
+        xhr.onload = () => xhr.status >= 200 && xhr.status < 300
+          ? resolve() : reject(new Error('আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'))
+        xhr.onerror = () => reject(new Error('আপলোড ব্যর্থ হয়েছে। সংযোগ যাচাই করে আবার চেষ্টা করুন।'))
+        xhr.send(file)
+      })
+      const complete = await fetch('/pdf-upload', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'complete', bookId, chapterId: lesson.id,
+          key: presigned.key, filename: file.name, size: file.size,
+        }),
+      })
+      const done = await complete.json().catch(() => null)
+      if (!complete.ok) throw new Error(done?.error || 'PDF সেভ করা যায়নি।')
+      update({
+        hasPdf: true, pdfName: done.pdfName, pdfSize: done.pdfSize,
+        pdfUploadedAt: done.pdfUploadedAt, hasMaterial: true,
+      })
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setProgress(null)
+    }
+  }
+  async function remove() {
+    if (!confirm(`“${lesson.pdfName || 'PDF'}” মুছে ফেলবেন? শিক্ষার্থীরা আর এই PDF খুলতে পারবে না।`)) return
+    setError('')
+    const response = await fetch('/pdf-upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'remove', bookId, chapterId: lesson.id }),
+    })
+    const data = await response.json().catch(() => null)
+    if (!response.ok) return setError(data?.error || 'PDF মোছা যায়নি।')
+    update({ hasPdf: false, pdfName: null, pdfSize: null, pdfUploadedAt: null })
+  }
+  if (configured === false)
+    return (
+      <p className="rounded-xl bg-amber-500/10 p-3 text-sm font-medium">
+        PDF স্টোরেজ (Cloudflare R2) এখনো সেটআপ করা হয়নি — সেটআপ শেষ হলে এখান থেকে
+        সরাসরি PDF আপলোড করা যাবে। ততদিন নিচের লিংক ব্যবহার করুন।
+      </p>
+    )
+  if (!bookId || !lesson.id)
+    return (
+      <p className="rounded-xl bg-paper p-3 text-sm text-muted">
+        PDF আপলোড করতে আগে বইটি সেভ করুন, তারপর এই অধ্যায়ে PDF যোগ করুন।
+      </p>
+    )
+  return (
+    <div className="grid gap-2">
+      {lesson.hasPdf && (
+        <p className="flex flex-wrap items-center gap-2 rounded-xl bg-brand/5 p-3 font-medium text-brand">
+          <FileUp size={17} />
+          <span className="min-w-0 flex-1 break-all">
+            {lesson.pdfName} {lesson.pdfSize ? `· ${formatSize(lesson.pdfSize)}` : ''}
+          </span>
+          <button type="button" className="flex items-center gap-1 font-semibold text-red-700"
+            disabled={progress !== null} onClick={() => void remove()}>
+            <Trash2 size={16} /> মুছুন
+          </button>
+        </p>
+      )}
+      <label
+        className={`grid cursor-pointer place-items-center gap-1 rounded-xl border border-dashed p-4 text-center font-semibold text-brand ${dragging ? 'border-brand bg-brand/10' : 'border-brand/40 bg-brand/5'}`}
+        onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault(); setDragging(false)
+          const file = e.dataTransfer.files[0]
+          if (file && progress === null) void upload(file)
+        }}>
+        <FileUp size={20} />
+        {progress !== null
+          ? `আপলোড হচ্ছে… ${bn(progress)}%`
+          : lesson.hasPdf ? 'নতুন PDF দিয়ে বদলান (টেনে ছাড়ুন বা বেছে নিন)' : 'PDF আপলোড করুন (টেনে ছাড়ুন বা বেছে নিন)'}
+        <span className="text-sm font-normal text-muted">সর্বোচ্চ ৫০ MB · শিক্ষার্থী অ্যাপের ভেতরেই পড়তে ও ডাউনলোড করতে পারবে</span>
+        <input type="file" accept="application/pdf,.pdf" className="sr-only"
+          disabled={progress !== null || configured === null}
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            e.target.value = ''
+            if (file) void upload(file)
+          }} />
+      </label>
+      {progress !== null && (
+        <div className="h-2 overflow-hidden rounded-full bg-brand/10" role="progressbar"
+          aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
+        </div>
+      )}
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+    </div>
+  )
+}
+
 function Editor({ original, close, saved, deleted }: {
   original: Entry; close: () => void; saved: (book: Entry) => void; deleted: (id: string) => void
 }) {
   const [book, setBook] = useState(original)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [pdfConfigured, setPdfConfigured] = useState<boolean | null>(null)
+  useEffect(() => {
+    fetch('/pdf-upload', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'status' }),
+    }).then((r) => r.json())
+      .then((data) => setPdfConfigured(data.configured === true))
+      .catch(() => setPdfConfigured(false))
+  }, [])
   const lessons = book.chapters ?? []
   const previewBook = { ...book, title: book.title || 'বইয়ের নাম', subject: book.subject || 'বিষয়' }
   const selectedColour = normalizeCoverStyle(book.theme)
@@ -152,9 +293,13 @@ function Editor({ original, close, saved, deleted }: {
                   <input required className={field} value={lesson.title} placeholder="যেমন: নাগরিক জীবন" onChange={e => update(i, { title: e.target.value })} />
                 </label>
               </div>
+              <PdfUpload bookId={book.id} lesson={lesson} configured={pdfConfigured}
+                update={(patch) => update(i, patch)} />
               <div className="flex items-center gap-3">
-                <input id={`link-${i}`} type="url" aria-label={`পাঠ ${bn(i + 1)} PDF/পাঠের লিংক`} required={lesson.status === 'published'}
-                  className={`${field} mt-0! min-w-0`} value={lesson.materialUrl || ''} placeholder="HTTPS PDF/পাঠের লিংক পেস্ট করুন"
+                <input id={`link-${i}`} type="url" aria-label={`পাঠ ${bn(i + 1)} PDF/পাঠের লিংক`}
+                  required={lesson.status === 'published' && !lesson.hasPdf}
+                  className={`${field} mt-0! min-w-0`} value={lesson.materialUrl || ''}
+                  placeholder={lesson.hasPdf ? 'অথবা HTTPS লিংক (PDF থাকলে লাগবে না)' : 'অথবা HTTPS PDF/পাঠের লিংক পেস্ট করুন'}
                   onChange={e => update(i, { materialUrl: e.target.value.trim() })} />
                 {isMaterialURL(lesson.materialUrl) && <a href={lesson.materialUrl} target="_blank" rel="noopener noreferrer" aria-label="লিংক পরীক্ষা করুন" className="text-brand"><ExternalLink size={20} /></a>}
               </div>
@@ -537,7 +682,7 @@ export default function AdminLibrary() {
       </div>
       <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#094d43] py-6 text-white sm:py-8">
         {([['মোট বই', books.length, LibraryBig], ['মোট অধ্যায়', chapters.length, BookOpen],
-          ['প্রকাশিত লিংক', chapters.filter(c => c.status === 'published' && c.materialUrl).length, Link2]] as const).map(([label, count, Icon]) =>
+          ['প্রকাশিত পাঠ', chapters.filter(c => c.status === 'published' && (c.materialUrl || c.hasPdf)).length, Link2]] as const).map(([label, count, Icon]) =>
           <div key={label} className="flex flex-col items-center justify-center gap-3 border-white/20 not-first:border-l sm:flex-row sm:gap-5">
             <Icon className="text-[#ffda95]" size={28} /><div className="text-center sm:text-left">
               <b className="block text-3xl">{bn(count)}</b>{label}

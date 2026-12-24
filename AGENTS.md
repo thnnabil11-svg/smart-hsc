@@ -39,3 +39,4 @@ Rules:
   `../LOCAL-HOSTING.md`.
 
 - MCQ practice was removed 2026-12-22 at Tanvir's request ("just flash card is enough"); mcq_questions/mcq_results tables and rows stay dormant for reversibility — do not serve them via UI/API or re-add MCQ without his explicit request.
+- Chapter PDFs live in private Cloudflare R2 (2026-12-24): admin presigned direct upload, student PDF.js viewer + download via 10-minute presigned URLs after entitlement check; legacy external material_url still works. R2 keys/secrets only in env (R2_*), never in repo/catalog. Setup/CORS in ../WORKABLE.md "Cloudflare R2 PDF".

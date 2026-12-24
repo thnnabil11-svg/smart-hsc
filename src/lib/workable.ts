@@ -161,6 +161,20 @@ async function initDb(): Promise<Db> {
   const bookColumns = (await db.execute('PRAGMA table_info(books)')).rows as unknown as { name: string }[]
   if (!bookColumns.some((column) => column.name === 'pattern'))
     await db.execute("ALTER TABLE books ADD COLUMN pattern TEXT NOT NULL DEFAULT 'auto'")
+  // Chapter PDF in Cloudflare R2 (2026-12-24): additive columns beside
+  // the legacy external material_url, which keeps working for old
+  // chapters. pdf_key is the private R2 object key (never sent to
+  // students); name/size/uploaded_at are admin display metadata.
+  const chapterColumns = (await db.execute('PRAGMA table_info(chapters)')).rows as unknown as { name: string }[]
+  const hasChapterColumn = (name: string) => chapterColumns.some((c) => c.name === name)
+  if (!hasChapterColumn('pdf_key'))
+    await db.execute('ALTER TABLE chapters ADD COLUMN pdf_key TEXT')
+  if (!hasChapterColumn('pdf_name'))
+    await db.execute('ALTER TABLE chapters ADD COLUMN pdf_name TEXT')
+  if (!hasChapterColumn('pdf_size'))
+    await db.execute('ALTER TABLE chapters ADD COLUMN pdf_size INTEGER')
+  if (!hasChapterColumn('pdf_uploaded_at'))
+    await db.execute('ALTER TABLE chapters ADD COLUMN pdf_uploaded_at TEXT')
   await seed(db)
   return db
 }
@@ -500,6 +514,8 @@ type BookRow = {
 type ChapterRow = {
   id: string; book_id: string; position: number; chapter_name: string | null
   title: string; is_free: number; material_url: string | null; status: string
+  pdf_key: string | null; pdf_name: string | null
+  pdf_size: number | null; pdf_uploaded_at: string | null
 }
 
 export async function catalog(admin = false) {
@@ -540,7 +556,14 @@ export async function catalog(admin = false) {
         // paid links additionally need a short-lived signed token.
         // Only the admin editor (admin=true) sees the stored URL.
         materialUrl: admin ? chapter.material_url : null,
-        hasMaterial: Boolean(chapter.material_url),
+        hasMaterial: Boolean(chapter.material_url || chapter.pdf_key),
+        // Uploaded R2 PDF: students only learn one exists (viewer
+        // route re-checks entitlement and mints a presigned URL);
+        // the object key itself is admin/server-only.
+        hasPdf: Boolean(chapter.pdf_key),
+        pdfName: admin ? chapter.pdf_name : null,
+        pdfSize: admin ? chapter.pdf_size : null,
+        pdfUploadedAt: admin ? chapter.pdf_uploaded_at : null,
         // Flashcard count only — card text is served by /flashcard after
         // the free/Lifetime access check, never in the catalog.
         flashcardCount: flashcardCounts.get(chapter.id)?.count ?? 0,

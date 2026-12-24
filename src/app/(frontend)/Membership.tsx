@@ -70,27 +70,34 @@ function Refresh({ click }: { click: () => void }) {
   </button>
 }
 
-export function Material({ email, book, chapter, isFree, hasMaterial }: {
-  email: string; book: string; chapter: string; isFree?: boolean; hasMaterial?: boolean
+export function Material({ email, book, chapter, isFree, hasMaterial, hasPdf }: {
+  email: string; book: string; chapter: string; isFree?: boolean
+  hasMaterial?: boolean; hasPdf?: boolean
 }) {
   const { info, error, busy, refresh } = useMembership(email, book, chapter)
-  // Free published chapter: open via /material (server re-checks and
-  // redirects; the raw URL is never in the page).
+  // Free published chapter: uploaded PDF opens in the in-app viewer
+  // (mobile PDF.js + download); legacy link via /material redirect.
   if (isFree && !hasMaterial) return <p>অধ্যায়টি এখন খোলা যাচ্ছে না।</p>
   if (isFree) return (
     <a className="primary"
-      href={`/material?book=${encodeURIComponent(book)}&chapter=${encodeURIComponent(chapter)}`}
+      href={hasPdf
+        ? `/pdf-viewer?book=${encodeURIComponent(book)}&chapter=${encodeURIComponent(chapter)}`
+        : `/material?book=${encodeURIComponent(book)}&chapter=${encodeURIComponent(chapter)}`}
       target="_blank" rel="noopener noreferrer">
-      ফ্রিতে পড়ো <ExternalLink size={18} />
+      {hasPdf ? 'PDF পড়ো' : 'ফ্রিতে পড়ো'} <ExternalLink size={18} />
     </a>
   )
   if (busy) return <p role="status">অ্যাক্সেস চেক করা হচ্ছে…</p>
   if (error) return <div role="alert">{error}<Refresh click={refresh} /></div>
   if (info?.status === 'approved') return info.openPath ? (
     <>
-      <p className="mb-4 text-muted">অধ্যায়টি নতুন ট্যাবে খুলবে। পড়া শেষে এখানে ফিরে এসে Progress আপডেট করো।</p>
+      <p className="mb-4 text-muted">
+        {hasPdf
+          ? 'PDFটি নতুন ট্যাবে খুলবে — ওখান থেকে ডাউনলোডও করতে পারবে। পড়া শেষে এখানে ফিরে এসে Progress আপডেট করো।'
+          : 'অধ্যায়টি নতুন ট্যাবে খুলবে। পড়া শেষে এখানে ফিরে এসে Progress আপডেট করো।'}
+      </p>
       <a className="primary" href={info.openPath} target="_blank" rel="noopener noreferrer">
-অধ্যায়টি পড়ো <ExternalLink size={17} />
+        {hasPdf ? 'PDF পড়ো' : 'অধ্যায়টি পড়ো'} <ExternalLink size={17} />
       </a>
     </>
   ) : <p>অধ্যায়টি এখন খোলা যাচ্ছে না।</p>

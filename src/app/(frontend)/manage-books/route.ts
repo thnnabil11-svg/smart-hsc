@@ -3,6 +3,14 @@ import {
   audit, BODY_TOO_LARGE, catalog, currentUser, fail, getDb, isMaterialUrl,
   normalizeCoverColour, readJson, reply, sameOriginJson,
 } from '@/lib/workable'
+import { deletePdfObject, r2Config } from '@/lib/r2'
+
+// Best-effort R2 cleanup when chapters/books with uploaded PDFs go away.
+async function deletePdfObjects(keys: (string | null)[]) {
+  const config = r2Config()
+  if (!config) return
+  for (const key of keys) if (key) await deletePdfObject(config, key)
+}
 
 const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
 
@@ -31,6 +39,9 @@ export async function POST(request: Request) {
     if (typeof input.id !== 'string' || !input.id) return fail('বইটি পাওয়া যায়নি।')
     const book = (await database.execute('SELECT title FROM books WHERE id=?', [input.id])).rows[0] as { title: string } | undefined
     if (!book) return fail('বইটি পাওয়া যায়নি।', 404)
+    const pdfKeys = ((await database.execute(
+      'SELECT pdf_key FROM chapters WHERE book_id=? AND pdf_key IS NOT NULL', [input.id],
+    )).rows as unknown as { pdf_key: string }[]).map((row) => row.pdf_key)
     await database.batch([
       { sql: 'DELETE FROM flashcard_state WHERE card_id IN (SELECT id FROM flashcards WHERE book_id=?)', args: [input.id] },
       { sql: 'DELETE FROM flashcards WHERE book_id=?', args: [input.id] },
@@ -38,6 +49,7 @@ export async function POST(request: Request) {
       { sql: 'DELETE FROM progress WHERE book_id=?', args: [input.id] },
       { sql: 'DELETE FROM books WHERE id=?', args: [input.id] },
     ])
+    await deletePdfObjects(pdfKeys)
     await audit(admin.email, 'book-delete', input.id, book?.title)
     return reply({ deleted: true })
   }
@@ -61,9 +73,10 @@ export async function POST(request: Request) {
   if (input.id && (!current || current.updated_at !== input.updatedAt))
     return fail('বইটি বদলে গেছে। পৃষ্ঠা রিফ্রেশ করে আবার চেষ্টা করুন।', 409)
   const previous = current
-    ? ((await database.execute('SELECT id FROM chapters WHERE book_id=?', [current.id])).rows as unknown as { id: string }[])
+    ? ((await database.execute('SELECT id, pdf_key FROM chapters WHERE book_id=?', [current.id])).rows as unknown as { id: string; pdf_key: string | null }[])
     : []
   const previousIds = new Set(previous.map((row) => row.id))
+  const previousPdf = new Map(previous.map((row) => [row.id, row.pdf_key]))
   const chapters: {
     id: string; chapterName: string | null; title: string
     isFree: boolean; materialUrl: string | null; status: string
@@ -79,12 +92,17 @@ export async function POST(request: Request) {
     const status = row?.status ?? 'draft'
     if (!['published', 'draft'].includes(status))
       return fail('প্রতিটি অধ্যায়ের অবস্থা যাচাই করুন।')
-    if ((materialUrl || status === 'published') && !isMaterialUrl(materialUrl))
-      return fail(`“${title}” এর জন্য বৈধ HTTPS PDF/পাঠের লিংক দিন।`)
-    if (typeof row.isFree !== 'boolean' && row.isFree !== undefined)
-      return fail('পাঠটি ফ্রি কি না নির্ধারণ করুন।')
     const id =
       typeof row.id === 'string' && previousIds.has(row.id) ? row.id : randomUUID()
+    // Published needs material: an external HTTPS link OR an uploaded
+    // R2 PDF already on this chapter (pdf fields survive book saves).
+    const hasPdf = Boolean(previousPdf.get(id))
+    if (materialUrl && !isMaterialUrl(materialUrl))
+      return fail(`“${title}” এর জন্য বৈধ HTTPS PDF/পাঠের লিংক দিন।`)
+    if (status === 'published' && !materialUrl && !hasPdf)
+      return fail(`“${title}” প্রকাশ করতে PDF আপলোড করুন অথবা বৈধ HTTPS লিংক দিন।`)
+    if (typeof row.isFree !== 'boolean' && row.isFree !== undefined)
+      return fail('পাঠটি ফ্রি কি না নির্ধারণ করুন।')
     chapters.push({
       id, chapterName: text(name) || null, title,
       isFree: row.isFree === true, materialUrl: materialUrl || null, status,
@@ -136,6 +154,9 @@ export async function POST(request: Request) {
     }),
   )
   await database.batch(stmts)
+  await deletePdfObjects(
+    previous.filter((old) => !keep.has(old.id)).map((old) => old.pdf_key),
+  )
   const book = (await catalog(true)).find((entry) => entry.id === bookId)
   return reply({ book })
 }

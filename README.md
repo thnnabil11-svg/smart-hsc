@@ -105,3 +105,13 @@ hosted deployment with HTTPS and a hosted database/auth decision
   01925450289.)
 - Keep this repository private: it contains payment-review logic.
   Never commit the database file or real secrets.
+- Chapter PDFs (2026-12-24): admin uploads PDFs to a private
+  Cloudflare R2 bucket (presigned direct browser->R2 upload, 50 MB,
+  PDF verified server-side); entitled students read in a mobile
+  PDF.js viewer (`/pdf-viewer`, lazy-loaded) with a ডাউনলোড button,
+  via 10-minute presigned URLs streamed from R2 (range requests, no
+  Vercel proxying). Legacy external material links keep working.
+  Needs `R2_ACCOUNT_ID`/`R2_ACCESS_KEY_ID`/`R2_SECRET_ACCESS_KEY`/
+  `R2_BUCKET` env + bucket CORS — exact setup in WORKABLE.md
+  "Cloudflare R2 PDF". Without env, upload UI says storage is not
+  configured and links keep working.

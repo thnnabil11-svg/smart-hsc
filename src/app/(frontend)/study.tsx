@@ -9,6 +9,11 @@ export type TextbookChapter = {
   status?: 'draft' | 'published' | null
   materialUrl?: string | null
   hasMaterial?: boolean
+  // Uploaded R2 PDF (admin also gets name/size; key never leaves server).
+  hasPdf?: boolean
+  pdfName?: string | null
+  pdfSize?: number | null
+  pdfUploadedAt?: string | null
   // Smart Flash Card count (card text comes from /flashcard after the
   // free/Lifetime access check).
   flashcardCount?: number
@@ -221,7 +226,7 @@ export default function Study({
           </div>
           <h2 className="mt-4 mb-5 text-3xl leading-snug font-bold wrap-anywhere sm:text-4xl">{c.title}</h2>
           {c.status === 'published' && c.id ? (
-            <Material key={`${email}:${b.id}:${c.id}`} email={email} book={b.id} chapter={c.id} isFree={Boolean(c.isFree)} hasMaterial={Boolean(c.hasMaterial)} />
+            <Material key={`${email}:${b.id}:${c.id}`} email={email} book={b.id} chapter={c.id} isFree={Boolean(c.isFree)} hasMaterial={Boolean(c.hasMaterial)} hasPdf={Boolean(c.hasPdf)} />
           ) : (
             <p className="border-l-[3px] border-[#ed9241] bg-[#fff7e8] p-4 text-amber-950 dark:bg-amber-400/10 dark:text-amber-100">
               এই অধ্যায়টি এখনও প্রকাশিত হয়নি।

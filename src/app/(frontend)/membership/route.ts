@@ -66,8 +66,12 @@ export async function POST(request: Request) {
     if ((user.lifetime === 1 || user.role === 'admin') &&
         typeof data.book === 'string' && typeof data.chapter === 'string' &&
         data.book.length <= 100 && data.chapter.length <= 100) {
-      const chapter = (await database.execute(`SELECT material_url FROM chapters WHERE book_id=? AND id=? AND status='published'`, [data.book as string, data.chapter as string])).rows[0] as { material_url: string | null } | undefined
-      if (chapter?.material_url && isMaterialUrl(chapter.material_url))
+      const chapter = (await database.execute(`SELECT material_url, pdf_key FROM chapters WHERE book_id=? AND id=? AND status='published'`, [data.book as string, data.chapter as string])).rows[0] as { material_url: string | null; pdf_key: string | null } | undefined
+      if (chapter?.pdf_key)
+        // Uploaded PDF: viewer page re-checks entitlement by session
+        // and presigns R2 view/download URLs there.
+        openPath = `/pdf-viewer?book=${encodeURIComponent(data.book as string)}&chapter=${encodeURIComponent(data.chapter as string)}`
+      else if (chapter?.material_url && isMaterialUrl(chapter.material_url))
         openPath = `/material?token=${await materialToken(user.id, data.book as string, data.chapter as string)}`
     }
     return reply({ ...(await settings()), status, trx: last?.trx, openPath })

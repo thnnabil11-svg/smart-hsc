@@ -21,7 +21,10 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? ' ws: wss:' : ''}`,
+  // R2 presigned upload/view/download go browser->Cloudflare directly.
+  `connect-src 'self' https://*.r2.cloudflarestorage.com${isDev ? ' ws: wss:' : ''}`,
+  // PDF.js viewer worker (bundled asset, lazy-loaded on /pdf-viewer).
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
