@@ -100,7 +100,7 @@ function PdfUpload({ bookId, lesson, configured, update }: {
   if (!bookId || !lesson.id)
     return (
       <p className="rounded-xl bg-paper p-3 text-sm text-muted">
-        PDF আপলোড করতে আগে বইটি সেভ করুন, তারপর এই অধ্যায়ে PDF যোগ করুন।
+        PDF আপলোড করতে আগে বইটি সেভ করুন (PDF/লিংক ছাড়া অধ্যায় খসড়া হিসেবে সেভ হবে), তারপর বইটি আবার খুলে এই অধ্যায়ে PDF আপলোড করে Published করে সেভ করুন।
       </p>
     )
   return (
@@ -180,7 +180,14 @@ function Editor({ original, close, saved, deleted }: {
     setError('')
     try {
       const response = await fetch('/manage-books', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(book),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          ...book,
+          // Published without PDF/link saves as draft so a new chapter
+          // can be saved first, then get its PDF uploaded.
+          chapters: lessons.map((c) =>
+            c.status === 'published' && !c.materialUrl && !c.hasPdf
+              ? { ...c, status: 'draft' } : c),
+        }),
       })
       const result = await response.json()
       if (!response.ok) return setError(result.error)
@@ -297,7 +304,6 @@ function Editor({ original, close, saved, deleted }: {
                 update={(patch) => update(i, patch)} />
               <div className="flex items-center gap-3">
                 <input id={`link-${i}`} type="url" aria-label={`পাঠ ${bn(i + 1)} PDF/পাঠের লিংক`}
-                  required={lesson.status === 'published' && !lesson.hasPdf}
                   className={`${field} mt-0! min-w-0`} value={lesson.materialUrl || ''}
                   placeholder={lesson.hasPdf ? 'অথবা HTTPS লিংক (PDF থাকলে লাগবে না)' : 'অথবা HTTPS PDF/পাঠের লিংক পেস্ট করুন'}
                   onChange={e => update(i, { materialUrl: e.target.value.trim() })} />
