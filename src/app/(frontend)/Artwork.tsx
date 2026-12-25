@@ -1,3 +1,5 @@
+import { HERO_IMAGE } from './hero-image'
+
 export function Emblem() {
   return (
     <svg viewBox="0 0 46 42" className="w-9 sm:w-11" aria-hidden="true">
@@ -41,7 +43,7 @@ export function Riverside() {
   return (
     <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
       <div className="absolute right-0 bottom-0 aspect-[3] w-[max(100%,620px)] max-[699px]:max-w-[640px] min-[700px]:bottom-auto min-[700px]:top-1/2 min-[700px]:w-[max(90%,1020px)] min-[700px]:-translate-y-1/2 min-[700px]:[mask-image:linear-gradient(to_right,transparent_22%,black_48%)] min-[700px]:max-[1020px]:translate-x-[max(0px,calc(340px-33vw))]">
-        <div className="absolute inset-0 bg-[url('/campus.webp')] bg-cover opacity-[0.76] [filter:url(#daylight)] dark:[filter:url(#moonlight)]" />
+        <div className="absolute inset-0 bg-cover bg-center opacity-[0.42] [filter:url(#daylight)] dark:[filter:url(#moonlight)]" style={{ backgroundImage: `url(${HERO_IMAGE})` }} />
         <div className="absolute inset-0 bg-[#eefaf3] opacity-25 mix-blend-soft-light dark:hidden" />
         <svg viewBox="0 0 1920 640" className="relative size-full mix-blend-multiply dark:mix-blend-normal">
           <defs>
