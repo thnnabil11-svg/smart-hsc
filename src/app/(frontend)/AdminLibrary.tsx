@@ -157,6 +157,7 @@ function Editor({ original, close, saved, deleted }: {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [pdfConfigured, setPdfConfigured] = useState<boolean | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   useEffect(() => {
     fetch('/pdf-upload', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -322,9 +323,12 @@ function Editor({ original, close, saved, deleted }: {
           ))}
           <div className="sticky bottom-17 mt-3 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-surface py-4 min-[960px]:bottom-0">
             {error && <p role="alert" className="mr-auto text-red-700">{error}</p>}
-            {book.id && <button type="button" className="mr-auto font-semibold text-red-700" disabled={busy}
+            {book.id && <button type="button" disabled={busy}
+              className={`mr-auto font-semibold ${confirmDelete ? 'rounded-xl bg-red-700 px-4 py-2.5 text-white' : 'text-red-700'}`}
               onClick={async () => {
-                if (!confirm(`“${book.title}” বইটি মুছে ফেলবেন? অধ্যায় ও পড়ার হিসাবও মুছে যাবে।`)) return
+                // Two-step inline confirm (no native dialog): first
+                // click arms it, second click deletes the book.
+                if (!confirmDelete) { setConfirmDelete(true); return }
                 setBusy(true)
                 try {
                   const response = await fetch('/manage-books', {
@@ -336,7 +340,7 @@ function Editor({ original, close, saved, deleted }: {
                   deleted(book.id)
                 } catch { setError('সংযোগে সমস্যা হয়েছে। আবার চেষ্টা করুন।') }
                 finally { setBusy(false) }
-              }}>বই মুছে ফেলুন</button>}
+              }}>{confirmDelete ? `“${book.title}” নিশ্চিত মুছুন — অধ্যায় ও পড়ার হিসাবও মুছে যাবে` : 'বই মুছে ফেলুন'}</button>}
             <button className="primary"><Check size={18} />{busy ? 'Saving…' : 'Save Changes'}</button>
           </div>
         </section>
