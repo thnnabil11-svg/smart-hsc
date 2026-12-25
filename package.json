@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@fontsource/hind-siliguri": "^5.3.1",
+    "@fontsource/noto-sans-bengali": "^5.2.5",
     "@libsql/client": "0.18.0",
     "lucide-react": "^1.92.0",
     "next": "16.4.6",

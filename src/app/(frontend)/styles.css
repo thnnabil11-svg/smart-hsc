@@ -1,30 +1,107 @@
 @import 'tailwindcss';
-@import '@fontsource/hind-siliguri/400.css';
-@import '@fontsource/hind-siliguri/500.css';
-@import '@fontsource/hind-siliguri/600.css';
-@import '@fontsource/hind-siliguri/700.css';
-/* Tanvir: only the digit ১ / 1 renders in Hind Siliguri Bold site-wide
-   (fixes the ১ glitch); all other text keeps its normal weight. */
+/* Two-font system (Tanvir, 2026-12-26): regular + medium text in
+   Noto Sans Bengali, semibold + bold text in Hind Siliguri, exposed
+   as one family so weight alone picks the font. */
 @font-face {
-  font-family: 'Hind Siliguri';
+  font-family: 'Smart HSC';
   font-style: normal;
-  font-weight: 300 700;
   font-display: swap;
-  src: url(data:font/woff2;base64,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) format('woff2');
-  unicode-range: U+09E7;
+  font-weight: 400;
+  src: url('../../../node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-400-normal.woff2') format('woff2');
+  unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1;
 }
 @font-face {
-  font-family: 'Hind Siliguri';
+  font-family: 'Smart HSC';
   font-style: normal;
-  font-weight: 300 700;
   font-display: swap;
+  font-weight: 400;
+  src: url('../../../node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('../../../node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../../../node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-500-normal.woff2') format('woff2');
+  unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../../../node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('../../../node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-600-normal.woff2') format('woff2');
+  unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-latin-ext-600-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('../../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-700-normal.woff2') format('woff2');
+  unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+1CD0,U+1CD2,U+1CD5-1CD6,U+1CD8,U+1CE1,U+1CEA,U+1CED,U+1CF2,U+1CF5-1CF7,U+200C-200D,U+20B9,U+25CC,U+A8F1;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('../../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Smart HSC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
   src: url('../../../node_modules/@fontsource/hind-siliguri/files/hind-siliguri-latin-700-normal.woff2') format('woff2');
-  unicode-range: U+0031;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
 @custom-variant dark (&:where(html:not([data-theme="light"]) *));
 @theme {
-  --font-sans: 'Hind Siliguri', system-ui, sans-serif;
+  --font-sans: 'Smart HSC', system-ui, sans-serif;
   --color-surface: #fff;
   --color-skyline: #f3faf5;
   --color-on-brand: #fff;
@@ -48,9 +125,9 @@
     --color-red-700: #ff9696;
   }
   body {
-    font-family: 'Hind Siliguri', system-ui, sans-serif;
-    /* User asked for letter-spacing 2% tighter. */
-    letter-spacing: -0.02em;
+    font-family: 'Smart HSC', system-ui, sans-serif;
+    /* Tanvir: letter-spacing 3% tighter. */
+    letter-spacing: -0.03em;
   }
   button,
   select {
