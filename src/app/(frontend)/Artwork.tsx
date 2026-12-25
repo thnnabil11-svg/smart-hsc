@@ -62,18 +62,6 @@ export function Riverside() {
               </feComponentTransfer>
             </filter>
           </defs>
-          <circle className="dark:hidden" fill="#e3f5e9" cx="957" cy="163" r="88" />
-          <g className="hidden dark:block" fill="#fff1c9">
-            <path d="M985 84a80 80 0 1 0 45 124 76 76 0 0 1-45-124Z" />
-            {[[811,90],[1060,128],[1140,72],[1215,180],[751,213],[994,142],[1280,84]].map(([x,y]) => (
-              <path key={x} transform={`translate(${x} ${y})`} d="M0-9 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z" />
-            ))}
-          </g>
-          <g fill="#254337" className="dark:hidden">
-            <path d="M797 141q16-2 26 9 6-14 25-17-16 6-24 24-11-13-27-16Z" />
-            <path d="M740 193q13-3 24 4 6-8 17-9-11 5-16 14-13-7-25-9Z" />
-            <path d="M851 192q13 0 19 8 6-10 21-11-14 5-21 17-7-10-19-14Z" />
-          </g>
         </svg>
       </div>
       <div className="absolute inset-0 bg-linear-to-b from-skyline from-52% to-transparent to-67% min-[700px]:hidden" />
